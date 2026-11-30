@@ -37,7 +37,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogoHeight('3.5rem')
             ->favicon(asset('favicon.svg'))
             ->colors([
-                // Paleta HiKeVet (muralul fatadei): cobalt, galben, magenta, mandarina, verde.
+                // Paleta Pet Market: cobalt, galben, magenta, mandarina, verde.
                 'primary' => Color::hex('#1e3ba8'),
                 'success' => Color::hex('#13958a'),
                 'warning' => Color::hex('#ffc21f'),

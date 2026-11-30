@@ -3,7 +3,7 @@
 namespace App\Support;
 
 /**
- * Raza (pisica cu ochelari) si Hiko (ciobanescul), mascotele HiKeVet, pe paginile interioare ale magazinului.
+ * Raza (pisica cu ochelari) si Hiko (ciobanescul), mascotele Pet Market, pe paginile interioare ale magazinului.
  * Fiecare sectiune are personajul ei si cateva replici; la click personajul spune urmatoarea.
  */
 class Buddies

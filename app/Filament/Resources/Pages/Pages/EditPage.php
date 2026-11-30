@@ -38,7 +38,7 @@ class EditPage extends EditRecord
                     Notification::make()->title('Versiunea a fost restaurată')->success()->send();
                     $this->redirect(PageResource::getUrl('edit', ['record' => $this->record]));
                 }),
-            DeleteAction::make()->hidden(fn () => in_array($this->record->slug, ['home', 'abonamente', 'servicii', 'hikevet-contact'], true)),
+            DeleteAction::make()->hidden(fn () => in_array($this->record->slug, ['home'], true)),
         ];
     }
 
