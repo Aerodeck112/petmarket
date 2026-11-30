@@ -81,7 +81,7 @@ class ShopSettings extends Page implements HasForms
                 Tab::make('Magazin')->icon('heroicon-o-building-storefront')->schema([
                     Section::make('Identitate')->columns(2)->schema([
                         TextInput::make($f('shop.name'))->label('Nume afișat')->required()->maxLength(80),
-                        TextInput::make($f('shop.byline'))->label('Semnătură')->maxLength(80)->helperText('Apare lângă logo: „by HiKeVet”.'),
+                        TextInput::make($f('shop.byline'))->label('Semnătură')->maxLength(80)->helperText('Text scurt afișat lângă logo; gol = nu apare nimic.'),
                         TextInput::make($f('shop.tagline'))->label('Descriere scurtă')->maxLength(200)->columnSpanFull(),
                     ]),
                     Section::make('Date firmă (facturi, subsol, ANPC)')->columns(3)->schema([

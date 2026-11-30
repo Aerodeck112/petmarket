@@ -6,7 +6,7 @@
     // Replicile vin in romana; se afiseaza in limba vizitatorului (lang/en.json, lang/hu.json).
     $lines = array_values(array_map(fn ($l) => __($l), array_filter((array) $say, 'strlen')));
     $name = $kind === 'dog' ? 'Hiko' : 'Raza';
-    $who = $kind === 'dog' ? __('Hiko, câinele HiKeVet') : __('Raza, pisica HiKeVet');
+    $who = $kind === 'dog' ? __('Hiko, câinele Pet Market') : __('Raza, pisica Pet Market');
 @endphp
 <div {{ $attributes->class(['buddy', 'buddy--'.$kind, 'buddy--'.$pose]) }} data-buddy @if ($lines) data-say='@json($lines)' @endif @if ($greet && $lines) data-greet @endif>
     @if ($lines)

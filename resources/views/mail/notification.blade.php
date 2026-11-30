@@ -7,7 +7,7 @@
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:16px;overflow:hidden;">
 <tr><td style="background:#1E3BA8;padding:0 20px 0 28px;border-bottom:4px solid #1F1638;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-<td style="padding:16px 0;vertical-align:middle;"><img src="{{ asset('media/brand/logo-alb-320.png') }}" width="132" height="96" alt="{{ \App\Support\Settings::get('shop.name') }}" style="display:block;border:0;width:132px;height:auto;"></td>
+<td style="padding:16px 0;vertical-align:middle;"><img src="{{ asset('media/brand/pet-market-logo-alb-320.png') }}" width="200" height="59" alt="{{ \App\Support\Settings::get('shop.name') }}" style="display:block;border:0;width:200px;height:auto;"></td>
 <td align="right" style="vertical-align:bottom;padding-top:10px;line-height:0;"><img src="{{ asset('media/personaje/pisica-si-caine.png') }}" width="128" height="80" alt="Raza și Hiko" style="display:block;border:0;width:128px;height:80px;"></td>
 </tr></table>
 </td></tr>
@@ -16,7 +16,7 @@
 {!! $html !!}
 </td></tr>
 <tr><td style="padding:18px 28px;background:#F3F1FA;font-size:13px;color:#4B4560;line-height:1.5;">
-<strong>{{ \App\Support\Settings::get('shop.name') }}</strong> {{ \App\Support\Settings::get('shop.byline') }} · {{ \App\Support\Settings::get('shop.legal_name') }}<br>
+<strong>{{ trim(\App\Support\Settings::get('shop.name').' '.\App\Support\Settings::get('shop.byline')) }}</strong> · {{ \App\Support\Settings::get('shop.legal_name') }}<br>
 {{ \App\Support\Settings::get('shop.phone') }} | {{ \App\Support\Settings::get('shop.email') }} | <a href="{{ rtrim(config('app.url'), '/') }}/" style="color:#1E3BA8;">{{ preg_replace('#^https?://#', '', rtrim(config('app.url'), '/')) }}</a>
 </td></tr>
 </table>

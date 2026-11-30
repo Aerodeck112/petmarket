@@ -12,11 +12,11 @@ class Settings
     public const DEFAULTS = [
         // Datele magazinului (afisate in subsol, pe facturi si in emailuri).
         'shop.name' => 'Pet Market',
-        'shop.byline' => 'by HiKeVet',
+        'shop.byline' => '',
         'shop.legal_name' => 'FEST4PETS SRL',
         'shop.cui' => '46349603',
         'shop.reg_com' => 'J2022001060265',
-        'shop.tagline' => 'Pentru că nu e doar un animal — e familie. Hrană, diete veterinare și accesorii alese de medicii HiKeVet.',
+        'shop.tagline' => 'Pentru că nu e doar un animal — e familie. Hrană, diete veterinare și accesorii pentru câini și pisici.',
         'shop.phone' => '+40 771 280 345',
         'shop.email' => 'office@pet-market.ro',
         'shop.address' => 'Str. Băneasa 23, Spațiu Comercial 2',
@@ -79,7 +79,7 @@ class Settings
         'commerce.not_online_notice_location' => 'Acest produs se comercializează doar la sediul nostru (:adresa), nu online. Sună-ne pentru ofertă, disponibilitate și livrare.',
 
         'seo.robots_extra' => '',
-        'seo.default_description' => 'Pet Market by HiKeVet: hrană, recompense, accesorii și produse de îngrijire pentru câini și pisici, cu livrare în toată țara.',
+        'seo.default_description' => 'Pet Market: hrană, recompense, accesorii și produse de îngrijire pentru câini și pisici, cu livrare în toată țara.',
     ];
 
     public static function get(string $key, mixed $default = null): mixed

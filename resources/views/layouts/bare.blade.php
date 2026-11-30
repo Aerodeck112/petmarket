@@ -9,7 +9,7 @@
     @vite(['resources/css/site.css', 'resources/js/site.js'])
 </head>
 <body class="bare">
-<header class="bare-head no-print"><div class="wrap"><img src="{{ asset('media/brand/logo-negru.webp') }}" alt="Clinica HiKeVet" width="900" height="654"></div></header>
+<header class="bare-head no-print"><div class="wrap"><img src="{{ asset('media/brand/pet-market-logo.png') }}" alt="{{ \App\Support\Settings::get('shop.name') }}" width="360" height="106"></div></header>
 <main id="continut">@yield('content')</main>
 </body>
 </html>

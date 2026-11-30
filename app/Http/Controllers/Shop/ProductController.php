@@ -38,8 +38,8 @@ class ProductController extends Controller
         $description = $product->seo_description ?: ($excerpt !== ''
             ? (str_starts_with(mb_strtolower($excerpt), mb_strtolower(mb_substr($product->name, 0, 20))) ? $excerpt : $product->name.': '.$excerpt)
             : $product->name.($product->brand ? ', de la '.$product->brand->name : '').($product->sold_online
-                ? '. Cumpără de la Pet Market by HiKeVet, cu livrare în toată țara și retur în 14 zile.'
-                : '. Detalii și disponibilitate la Pet Market by HiKeVet; produsul nu se vinde online.'));
+                ? '. Cumpără de la Pet Market, cu livrare în toată țara și retur în 14 zile.'
+                : '. Detalii și disponibilitate la Pet Market; produsul nu se vinde online.'));
         $seo->page($title, $description, $product->images->first()?->url())
             ->crumbs($crumbs);
         $seo->type = 'product';

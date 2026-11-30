@@ -58,7 +58,7 @@ class ContactMessageResource extends Resource
             TextColumn::make('status')->label('Stare')->badge()->formatStateUsing(fn ($state) => $state === 'new' ? 'Nou' : 'Rezolvat')->color(fn ($state) => $state === 'new' ? 'warning' : 'gray'),
         ])->filters([SelectFilter::make('status')->label('Stare')->options(['new' => 'Noi', 'handled' => 'Rezolvate'])])
             ->recordActions([
-                Action::make('reply')->label('Răspunde')->icon('heroicon-o-arrow-uturn-left')->url(fn (ContactMessage $record) => 'mailto:'.$record->email.'?subject='.rawurlencode('Re: mesajul tău către HiKeVet')),
+                Action::make('reply')->label('Răspunde')->icon('heroicon-o-arrow-uturn-left')->url(fn (ContactMessage $record) => 'mailto:'.$record->email.'?subject='.rawurlencode('Re: mesajul tău către Pet Market')),
                 Action::make('handled')->label('Marchează rezolvat')->icon('heroicon-o-check')->color('success')->visible(fn (ContactMessage $record) => $record->status === 'new')
                     ->action(fn (ContactMessage $record) => $record->update(['status' => 'handled', 'handled_by' => auth()->id(), 'handled_at' => now()])),
             ])->toolbarActions([DeleteBulkAction::make()]);

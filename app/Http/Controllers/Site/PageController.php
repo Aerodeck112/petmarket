@@ -44,7 +44,7 @@ class PageController extends Controller
     public function home(Seo $seo)
     {
         $page = Page::query()->where('slug', 'home')->first();
-        $seo->title = $page?->seo_title ?: Settings::get('shop.name').' '.Settings::get('shop.byline').' – Hrană și accesorii pentru câini și pisici';
+        $seo->title = $page?->seo_title ?: trim(Settings::get('shop.name').' '.Settings::get('shop.byline')).' – Hrană și accesorii pentru câini și pisici';
         if ($page?->seo_description) {
             $seo->description = $page->seo_description;
         }

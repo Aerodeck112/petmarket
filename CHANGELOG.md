@@ -1,5 +1,12 @@
 # Jurnal de modificări
 
+## 0.1.4 — 30.11.2026 (actualizare: fără „by HiKeVet”)
+
+- Magazinul nu mai apare ca „by HiKeVet”: eticheta de lângă logo, titlurile pentru Google, descrierile, subsolul, emailurile și instalatorul folosesc doar „Pet Market”.
+- Emailurile către clienți au în antet logo-ul Pet Market (în locul logo-ului clinicii).
+- Prima pagină, pagina de produs și newsletterul nu mai fac trimitere la clinica HiKeVet sau la medicii ei („Ales cu grijă”, „Nu știi ce să alegi? Sună-ne”, „Sfaturi pentru animalul tău”).
+- La actualizare, textele deja salvate (setări, bannere, pagini, articole) se curăță automat de mențiunile „by HiKeVet”.
+
 ## 0.1.3 — 28.11.2026 (actualizare: telefonul la comandă)
 
 - La finalizarea comenzii, numărul de telefon scris cu spații, cratime sau paranteze („0722 145 678”, „+40 (722) 145-678”) era respins ca invalid; acum se acceptă și se salvează fără separatori.

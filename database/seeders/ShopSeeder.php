@@ -32,7 +32,7 @@ class ShopSeeder extends Seeder
             ['slug' => 'home', 'title' => 'Acasă', 'template' => 'home'],
             ['slug' => 'contact', 'title' => 'Contact', 'template' => 'contact', 'lead' => 'Întrebări despre o comandă, un produs sau ce să alegi pentru animalul tău? Hiko și Raza te ascultă.'],
             ['slug' => 'intrebari-frecvente', 'title' => 'Întrebări frecvente', 'template' => 'faq'],
-            ['slug' => 'blog', 'title' => 'Blog', 'template' => 'blog', 'lead' => 'Sfaturi de nutriție și îngrijire de la medicii HiKeVet.'],
+            ['slug' => 'blog', 'title' => 'Blog', 'template' => 'blog', 'lead' => 'Sfaturi de nutriție și îngrijire pentru câini și pisici.'],
             // Slug-urile paginilor legale sunt cele din magazinul vechi (SEO); textul se preia la import.
             ['slug' => 'termeni-conditii', 'title' => 'Termeni și condiții', 'template' => 'legal'],
             ['slug' => 'politica-confidentialitate', 'title' => 'Politica de confidențialitate', 'template' => 'legal'],
@@ -54,7 +54,7 @@ class ShopSeeder extends Seeder
         // Mesajele din bula de pe prima pagina si bannerele promo (imaginile din magazinul vechi).
         if (! Banner::query()->exists()) {
             $hero = [
-                ['Hrană super premium pentru câini', 'Pentru câini adulți de toate rasele, aleasă de medicii HiKeVet.', 'Vezi hrana pentru câini', '/categorie-produs/hrana/caini-hrana/', 'cobalt'],
+                ['Hrană super premium pentru câini', 'Pentru câini adulți de toate rasele, aleasă cu grijă.', 'Vezi hrana pentru câini', '/categorie-produs/hrana/caini-hrana/', 'cobalt'],
                 ['Tot ce le trebuie pisicilor', 'Hrană, diete veterinare și accesorii pentru pisici fericite.', 'Vezi produsele pentru pisici', '/categorie-produs/hrana/pisici-hrana/', 'cobalt'],
                 ['Echipamente veterinare', 'Produse destinate clinicilor și cabinetelor veterinare.', 'Vezi echipamentele', '/categorie-produs/echipamente-veterinare/', 'cobalt'],
             ];

@@ -18,7 +18,7 @@ table{width:100%;border-collapse:collapse;font-size:.95rem}td{padding:.5rem .4re
 </head>
 <body>
 <main>
-<p style="font-weight:700;color:var(--deep);letter-spacing:.02em">Pet Market by HiKeVet – instalare</p>
+<p style="font-weight:700;color:var(--deep);letter-spacing:.02em">Pet Market – instalare</p>
 <ol class="steps" aria-label="Pași de instalare">
 @foreach (['Cod de acces', 'Verificări', 'Bază de date și email', 'Tabele', 'Administrator'] as $i => $label)
     <li @if ($i + 1 === $step) aria-current="step" @endif>{{ $i + 1 }}. {{ $label }}</li>

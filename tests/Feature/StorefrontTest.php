@@ -80,4 +80,22 @@ class StorefrontTest extends TestCase
         $this->get('http://www.pet-market.ro/categorie-produs/hrana/?page=2')->assertRedirect('https://pet-market.ro/categorie-produs/hrana/?page=2')->assertStatus(301);
         $this->get('https://pet-market.ro/')->assertOk();
     }
+
+    public function test_the_shop_is_not_branded_by_hikevet(): void
+    {
+        $this->seedShop();
+        // Textele vechi salvate pe site se curăță la actualizare.
+        \App\Support\Settings::set('shop.byline', 'by HiKeVet');
+        \App\Support\Settings::set('seo.default_description', 'Pet Market by HiKeVet: hrană pentru câini și pisici.');
+        \App\Models\Banner::query()->create(['placement' => 'hero', 'title' => 'Test', 'subtitle' => 'Pentru câini, aleasă de medicii HiKeVet.', 'theme' => 'cobalt', 'sort' => 9]);
+        (require database_path('migrations/2026_11_30_000001_remove_hikevet_branding.php'))->up();
+        \Illuminate\Support\Facades\Cache::flush();
+
+        $this->assertSame('', \App\Support\Settings::get('shop.byline'));
+        $this->assertSame('Pet Market: hrană pentru câini și pisici.', \App\Support\Settings::get('seo.default_description'));
+        $this->assertSame('Pentru câini, aleasă cu grijă.', \App\Models\Banner::query()->where('title', 'Test')->value('subtitle'));
+        foreach (['/', '/contact/', '/blog/'] as $url) {
+            $this->get($url)->assertOk()->assertDontSee('HiKeVet');
+        }
+    }
 }

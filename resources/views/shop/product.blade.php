@@ -109,7 +109,7 @@
             <ul class="pdp-perks">
                 <li><x-hv-icon name="truck" /><span>@if ($freeFrom)<b>Livrare gratuită</b> de la {{ money($freeFrom) }}@else<b>Livrare</b> în toată țara @endif · {{ $shop['delivery_time'] }}</span></li>
                 <li><x-hv-icon name="return" /><span><b>Retur în 14 zile</b> de la primire</span></li>
-                <li><x-hv-icon name="stethoscope" /><span><b>Întreabă un medic HiKeVet</b> ce i se potrivește: <a href="tel:{{ preg_replace('/[^0-9+]/', '', $shop['phone']) }}" data-track="phone_click">{{ $shop['phone'] }}</a></span></li>
+                <li><x-hv-icon name="stethoscope" /><span><b>Nu știi ce să alegi?</b> Sună-ne: <a href="tel:{{ preg_replace('/[^0-9+]/', '', $shop['phone']) }}" data-track="phone_click">{{ $shop['phone'] }}</a></span></li>
             </ul>
             <x-buddy class="pdp-buddy" :kind="str_contains(mb_strtolower($category?->path ?? ''), 'pisic') ? 'cat' : 'dog'" pose="peek"
                      :say="str_contains(mb_strtolower($category?->path ?? ''), 'pisic') ? ['Miau! Ăsta e pentru mine?', 'Eu sunt Raza. Aprob din priviri.', 'Pune două. Una e pentru mine.'] : ['Ham! Ăsta miroase a recompensă.', 'Eu sunt Hiko. Îl vreau. Acum.', 'Adaugă-l în coș, eu păzesc ușa.']" />

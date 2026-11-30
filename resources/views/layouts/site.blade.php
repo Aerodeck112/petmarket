@@ -52,7 +52,7 @@
             </button>
             <a class="brand-badge" href="{{ site_url('/') }}" aria-label="{{ $shop['name'] }} – pagina principală">
                 <img src="{{ asset('media/brand/pet-market-logo.png') }}" alt="{{ $shop['name'] }}" width="360" height="106">
-                <span class="brand-by">{{ $shop['byline'] }}</span>
+                @if ($shop['byline'])<span class="brand-by">{{ $shop['byline'] }}</span>@endif
             </a>
 
             <form class="search" role="search" action="{{ site_url('/cautare/') }}" method="get" x-data="searchBox" @click.outside="open = false" @submit="track()">
@@ -168,7 +168,7 @@
         <x-buddy class="nl-buddy" kind="dog" pose="peek" :say="['Ofertele ți le aduc eu. În gură, dar uscate.', 'Un email pe săptămână. Promit pe coadă.']" />
         <div>
             <h2 id="nl-title" class="display h-md">Recompense direct în inbox</h2>
-            <p>Oferte, produse noi și sfaturi de la medicii HiKeVet. Fără spam, cuvânt de ciobănesc.</p>
+            <p>Oferte, produse noi și sfaturi pentru animalul tău. Fără spam, cuvânt de ciobănesc.</p>
         </div>
         <form class="nl-form" action="{{ site_url('/newsletter') }}" method="post" x-data="newsletter" @submit.prevent="send($el)">
             @csrf
@@ -188,7 +188,7 @@
         <div class="footer-perks">
             <div><x-hv-icon name="truck" /><p><strong>Livrare rapidă</strong><span>@if ($shop['free_shipping'])gratuită de la {{ money($shop['free_shipping']) }}@else în toată țara @endif</span></p></div>
             <div><x-hv-icon name="return" /><p><strong>Retur în 14 zile</strong><span>conform OUG 34/2014</span></p></div>
-            <div><x-hv-icon name="stethoscope" /><p><strong>Ales de medici</strong><span>echipa clinicii HiKeVet</span></p></div>
+            <div><x-hv-icon name="heart" /><p><strong>Ales cu grijă</strong><span>branduri de încredere</span></p></div>
             <div><x-hv-icon name="lock" /><p><strong>Plată sigură</strong><span>ramburs sau online</span></p></div>
         </div>
         <div class="footer-top">
@@ -236,7 +236,7 @@
         </div>
         <div class="footer-word" aria-hidden="true">Pet Market</div>
         <div class="footer-bottom">
-            <span>© {{ date('Y') }} {{ $shop['legal_name'] }}, {{ $shop['address'] }}, {{ $shop['city'] }}, jud. {{ $shop['county'] }}@if ($shop['reg_com']) · {{ $shop['reg_com'] }}@endif @if ($shop['cui']) · CUI {{ $shop['cui'] }}@endif @if ($shop['capital']) · capital social {{ $shop['capital'] }}@endif. {{ $shop['name'] }} {{ $shop['byline'] }}.</span>
+            <span>© {{ date('Y') }} {{ $shop['legal_name'] }}, {{ $shop['address'] }}, {{ $shop['city'] }}, jud. {{ $shop['county'] }}@if ($shop['reg_com']) · {{ $shop['reg_com'] }}@endif @if ($shop['cui']) · CUI {{ $shop['cui'] }}@endif @if ($shop['capital']) · capital social {{ $shop['capital'] }}@endif. {{ trim($shop['name'].' '.$shop['byline']) }}.</span>
             <a class="made-by" href="https://vitim.ro/?utm_source=pet-market.ro&amp;utm_medium=referral&amp;utm_campaign=footer" rel="noopener" aria-label="Magazin dezvoltat de VITIM (vitim.ro)">
                 <span class="made-by-face" aria-hidden="true"></span>
                 <span class="made-by-text">Dezvoltat cu grijă (și multe recompense pentru Hiko) de <strong>VITIM</strong></span>

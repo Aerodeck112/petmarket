@@ -55,7 +55,7 @@ class PostResource extends Resource
                 Textarea::make('excerpt')->label('Rezumat')->rows(2)->maxLength(500)->columnSpanFull(),
                 Fields::rich('body', 'Conținut'),
                 Fields::image('image', 'Imagine'),
-                TextInput::make('author_name')->label('Autor afișat')->maxLength(120)->default('HiKeVet'),
+                TextInput::make('author_name')->label('Autor afișat')->maxLength(120)->default('Pet Market'),
                 TextInput::make('category')->label('Categorie')->maxLength(80),
                 TagsInput::make('tags')->label('Etichete'),
                 Select::make('status')->label('Stare')->options(['draft' => 'Ciornă', 'published' => 'Publicat'])->required()->default('draft'),

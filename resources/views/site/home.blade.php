@@ -17,7 +17,7 @@
             <div class="perch-cat">@include('partials.mascot-cat')</div>
             <div class="bubble" x-data="heroSlides({{ $slides->count() }})">
                 @include('partials.bubble-shape')
-                <p class="bubble-kicker">Pet Market <span>by HiKeVet</span></p>
+                <p class="bubble-kicker">Pet <span>Market</span></p>
                 @forelse ($slides as $i => $s)
                     <div class="bubble-slide" x-show="i === {{ $i }}" @if ($i) x-cloak @endif x-transition.opacity.duration.300ms>
                         @if ($i === 0)<h1 class="display">{{ $s->title }}</h1>@else<h2 class="display">{{ $s->title }}</h2>@endif
@@ -49,7 +49,7 @@
             <span class="paint deco-arrow" aria-hidden="true"></span>
             <a href="{{ site_url($posters[0][2]) }}" class="poster poster--main"><img src="{{ asset($posters[0][0]) }}" alt="" width="1920" height="1280" fetchpriority="high"><figcaption>{{ $posters[0][1] }}</figcaption></a>
             <a href="{{ site_url($posters[1][2]) }}" class="poster poster--side"><img src="{{ asset($posters[1][0]) }}" alt="" width="1920" height="1280" loading="lazy"><figcaption>{{ $posters[1][1] }}</figcaption></a>
-            <span class="sticker-sun" aria-hidden="true">Ales de medici!</span>
+            <span class="sticker-sun" aria-hidden="true">Ales cu grijă!</span>
             <span class="paint paint--tri deco-tri-o" aria-hidden="true"></span>
         </div>
     </div>
@@ -57,7 +57,7 @@
         <ul class="wall-facts">
             <li><span>Livrare</span><a href="{{ site_url('/livrare/') }}">@if ($shop['free_shipping'])gratuită de la {{ money($shop['free_shipping']) }}@else în toată țara @endif</a></li>
             <li><span>Comenzi și sfaturi</span><a href="tel:{{ preg_replace('/[^0-9+]/', '', $shop['phone']) }}" data-track="phone_click">{{ $shop['phone'] }}</a></li>
-            <li><span>Clinica din spatele magazinului</span><a href="https://hikevet.ro/" rel="noopener">HiKeVet, Târgu Mureș</a></li>
+            <li><span>Suport clienți</span><b>{{ $shop['hours'] }}</b></li>
         </ul>
     </div>
 </section>
@@ -102,19 +102,19 @@
 <section class="section section--cobalt story" aria-labelledby="story-title">
     <div class="wrap split">
         <div>
-            <p class="script">Magazinul clinicii HiKeVet</p>
-            <h2 id="story-title" class="display h-lg">Alese de medici, livrate acasă</h2>
-            <p class="lead">În spatele Pet Market e echipa clinicii veterinare HiKeVet din Târgu Mureș. Dietele, suplimentele și tratamentele de pe raft sunt cele pe care le recomandăm zilnic pacienților noștri.</p>
+            <p class="script">Magazinul Pet Market</p>
+            <h2 id="story-title" class="display h-lg">Alese cu grijă, livrate acasă</h2>
+            <p class="lead">Pet Market e magazinul online pentru câini, pisici și alte animale de companie, din Târgu Mureș. Hrană, diete veterinare, suplimente și accesorii de la branduri de încredere, cu sfaturi la telefon când nu știi ce să alegi.</p>
             <ul class="ticks">
-                <li><x-hv-icon name="check" /> Diete veterinare și suplimente, cu sfatul unui medic la telefon</li>
+                <li><x-hv-icon name="check" /> Diete veterinare și suplimente, cu sfaturi la telefon</li>
                 <li><x-hv-icon name="check" /> Produsele cu rețetă se eliberează doar după consult, nu online</li>
                 <li><x-hv-icon name="check" /> Livrare în toată țara{{ $shop['free_shipping'] ? ', gratuită de la '.money($shop['free_shipping']) : '' }}</li>
             </ul>
-            <p class="story-actions"><a class="btn btn-primary" href="https://hikevet.ro/" rel="noopener">Cunoaște clinica</a> <a class="btn btn-ghost" href="{{ site_url('/despre-noi/') }}">Despre noi</a></p>
+            <p class="story-actions"><a class="btn btn-primary" href="{{ site_url('/despre-noi/') }}">Despre noi</a> <a class="btn btn-ghost" href="{{ site_url('/contact/') }}">Contact</a></p>
         </div>
         <div class="story-art">
             <img class="story-photo" src="{{ asset('media/site/sections/suport-dedicat-pisica.webp') }}" alt="" width="750" height="825" loading="lazy">
-            <x-buddy class="story-buddy" kind="dog" pose="peek" :say="['Eu sunt Hiko, ciobănescul clinicii. Și al magazinului.', 'Raza alege hrana, eu verific recompensele.', 'Sună-ne dacă nu știi ce să alegi!']" />
+            <x-buddy class="story-buddy" kind="dog" pose="peek" :say="['Eu sunt Hiko, ciobănescul magazinului.', 'Raza alege hrana, eu verific recompensele.', 'Sună-ne dacă nu știi ce să alegi!']" />
         </div>
     </div>
 </section>
@@ -131,7 +131,7 @@
 @if ($posts->isNotEmpty())
 <section class="section section--tight" aria-labelledby="blog-title">
     <div class="wrap">
-        <div class="section-head"><h2 id="blog-title" class="display h-md">Sfaturi de la medici</h2><a class="btn btn-ghost btn-sm" href="{{ site_url('/blog/') }}">Toate articolele</a></div>
+        <div class="section-head"><h2 id="blog-title" class="display h-md">Sfaturi pentru animalul tău</h2><a class="btn btn-ghost btn-sm" href="{{ site_url('/blog/') }}">Toate articolele</a></div>
         <div class="posts">@foreach ($posts as $post)@include('partials.post-card', ['post' => $post])@endforeach</div>
     </div>
 </section>

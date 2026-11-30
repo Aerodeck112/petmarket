@@ -27,7 +27,7 @@ class Seo
 
     public function __construct()
     {
-        $this->title = Settings::get('shop.name').' '.Settings::get('shop.byline');
+        $this->title = trim(Settings::get('shop.name').' '.Settings::get('shop.byline'));
         $this->description = __((string) Settings::get('seo.default_description'));
         $this->canonical = self::canonicalUrl(request()->path());
     }
@@ -99,7 +99,7 @@ class Seo
     {
         $schema = [
             '@type' => 'PetStore', '@id' => rtrim(config('app.url'), '/').'/#store',
-            'name' => Settings::get('shop.name').' '.Settings::get('shop.byline'), 'legalName' => Settings::get('shop.legal_name'),
+            'name' => trim(Settings::get('shop.name').' '.Settings::get('shop.byline')), 'legalName' => Settings::get('shop.legal_name'),
             'url' => rtrim(config('app.url'), '/').'/', 'telephone' => Settings::get('shop.phone'), 'email' => Settings::get('shop.email'),
             'address' => ['@type' => 'PostalAddress', 'streetAddress' => Settings::get('shop.address'),
                 'addressLocality' => Settings::get('shop.city'), 'addressRegion' => Settings::get('shop.county'), 'addressCountry' => 'RO'],
