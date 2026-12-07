@@ -31,7 +31,11 @@ class Product extends Model
 
     protected static function booted(): void
     {
+        // Gamele care se elibereaza doar pe reteta (ex. PETPRO+) primesc restrictia la adaugare; din admin se poate schimba ulterior.
         static::saving(function (Product $p) {
+            if (! $p->exists && ! $p->sale_restriction && self::isRxRange((string) $p->name)) {
+                $p->sale_restriction = 'rx';
+            }
             if ($p->type === 'simple') {
                 $p->price = $p->effectivePrice();
                 $p->price_max = $p->price;
@@ -145,6 +149,14 @@ class Product extends Model
         'vet' => 'Uz exclusiv al medicului veterinar',
         'location' => 'Se vinde doar la sediu',
     ];
+
+    /** Gamele vandute doar pe reteta veterinara, recunoscute dupa nume (PETPRO+, Pet Pro+). */
+    public const RX_RANGES = '/\\bpet\\s?-?pro(?![a-z])/iu';
+
+    public static function isRxRange(string $name): bool
+    {
+        return (bool) preg_match(self::RX_RANGES, $name);
+    }
 
     /** Eticheta scurta de pe cardul produsului. */
     public function restrictionSticker(): string

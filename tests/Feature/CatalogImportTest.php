@@ -161,4 +161,27 @@ class CatalogImportTest extends TestCase
         $this->assertSame([null, true], [$free->fresh()->sale_restriction, $free->fresh()->sold_online]);
         $this->assertSame('location', $manual->fresh()->sale_restriction);
     }
+
+    public function test_petpro_products_are_prescription_only(): void
+    {
+        $this->seedShop();
+        $make = fn (string $name, string $slug) => Product::query()->create(['name' => $name, 'slug' => $slug, 'status' => 'published', 'regular_price' => 1000]);
+
+        // un produs PETPRO+ adaugat din admin primeste direct restrictia de reteta
+        $new = $make('PETPRO+ Renal 60 capsule', 'petpro-renal-60');
+        $this->assertSame(['rx', false], [$new->sale_restriction, $new->sold_online]);
+        $this->assertNull($make('Pet Protect spray', 'pet-protect-spray')->sale_restriction);
+
+        // produsele deja importate primesc restrictia la actualizarea 0.1.5, chiar daca aveau alta
+        $old = $make('PETPRO+ Hepatic 90 capsule twist-off', 'petpro-hepatic-90-capsule-twist-off');
+        $other = $make('Pet-Pro Joint 30 tablete', 'pet-pro-joint-30');
+        Product::query()->whereKey($old->id)->update(['sale_restriction' => null, 'sold_online' => true]);
+        Product::query()->whereKey($other->id)->update(['sale_restriction' => 'location', 'sold_online' => false]);
+
+        (require database_path('migrations/2026_12_07_000001_petpro_prescription_only.php'))->up();
+
+        $this->assertSame(['rx', false], [$old->fresh()->sale_restriction, $old->fresh()->sold_online]);
+        $this->assertSame('rx', $other->fresh()->sale_restriction);
+        $this->get('/produs/petpro-hepatic-90-capsule-twist-off/')->assertOk()->assertSee('rețetă', false)->assertDontSee('Adaugă în coș');
+    }
 }

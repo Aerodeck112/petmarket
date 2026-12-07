@@ -1,5 +1,10 @@
 # Jurnal de modificări
 
+## 0.1.5 — 07.12.2026 (actualizare: PETPRO+ doar pe rețetă)
+
+- Toate produsele PETPRO+ (Hepatic 30 și 90 capsule) sunt marcate „Medicament cu rețetă veterinară”: rămân vizibile pe site, cu preț, dar nu se mai pot pune în coș; în locul butonului apar explicația și datele de contact.
+- Orice produs PETPRO+ adăugat de acum înainte (din admin sau la import) primește automat aceeași restricție; se poate schimba din fișa produsului.
+
 ## 0.1.4 — 30.11.2026 (actualizare: fără „by HiKeVet”)
 
 - Magazinul nu mai apare ca „by HiKeVet”: eticheta de lângă logo, titlurile pentru Google, descrierile, subsolul, emailurile și instalatorul folosesc doar „Pet Market”.

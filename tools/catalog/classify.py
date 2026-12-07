@@ -743,6 +743,8 @@ RX_PARASITES = [r'\bbravecto', r'\bnexgard', r'\bsimparica', r'\bcredelio', r'\b
                 r'\balbenda', r'\bascacid', r'\bbimectin', r'\bbiomec', r'\bbulmectin', r'\bbutox', r'\bbyemite', r'\bdectomax', r'\bdouvistome', r'\bendectocid',
                 r'\beprizero pour', r'\bgardal', r'\bhalocur', r'\bintermectin', r'\bivomec', r'\blevaverm', r'\blevoplix', r'\bpanacur 10', r'\brombendazol',
                 r'\bromoxibendazol', r'\bromparasect', r'\bzooactiv', r'\bdimpilat', r'\bsebacil', r'\bstozzon', r'\bvermitan', r'\bnoromectin', r'\bhorse\b', r'\bcolumboviofort', r'\bimizol']
+RX_BRANDS = [r'\bpet ?-?pro(?![a-z])']
+
 RX_NAMES = [r'\balamycin', r'\baurizon', r'\bmirataz', r'\bneptra', r'\boptimmune', r'\bosurnia', r'\bposatex', r'\bsurolan', r'\bterramycin', r'\boxyvet',
             r'\bamoxineovit', r'\bveraflox', r'\buniferon', r'\bintrafer', r'\bcalciject', r'\bcalcikel', r'\bcalciveyxol', r'\bglucorom', r'\bvitamina b1 plus b6',
             r'\bveyfo vit b', r'\bveyxol b-phos', r'\btheranekron', r'\boxifuran', r'\bnovacoc', r'\bflumax', r'\basocilin', r'\bbisolvon', r'\bbuscopan', r'\bcafeina',
@@ -761,6 +763,9 @@ def restriction(r, p):
     name = norm(p['name'])
     seg = r['segment']
     if seg == 'vaccine':
+        return 'rx'
+    # gama PETPRO+ se elibereaza doar pe reteta (decizia magazinului, 07.12.2026)
+    if has(name, *RX_BRANDS):
         return 'rx'
     if has(name, *NOT_A_DRUG):
         return None
