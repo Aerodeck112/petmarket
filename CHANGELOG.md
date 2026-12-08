@@ -1,5 +1,17 @@
 # Jurnal de modificări
 
+## 0.1.6 — 08.12.2026 (actualizare: gestiune prețuri)
+
+- Pagină nouă **Catalog → Gestiune prețuri**: modificări de preț în bloc pe tot catalogul, pe categorii (cu subcategoriile lor) și/sau pe branduri.
+  - scumpire sau ieftinire cu un procent sau cu o sumă fixă, opțional și pentru prețurile reduse existente;
+  - promoții cu reducere procentuală sau cu sumă fixă, cu dată de început și de sfârșit (după dată, prețul revine singur la normal);
+  - încheierea promoțiilor dintr-un clic;
+  - rotunjire opțională: la leu, cu terminația ,99 sau ,90;
+  - previzualizare (câte prețuri se schimbă, exemple „acum / după”) înainte de aplicare;
+  - istoric cu „Anulează”: prețurile revin la cele de dinainte; produsele modificate între timp rămân neatinse.
+- Prețurile din **Echipamente veterinare** (toate subcategoriile) cresc cu 10%, o singură dată, la aplicarea actualizării. Modificarea apare în istoric și se poate anula de acolo.
+- Fiecare modificare de preț intră în istoricul de prețuri, deci prețul tăiat la promoții respectă în continuare regula celor 30 de zile (Omnibus).
+
 ## 0.1.5 — 07.12.2026 (actualizare: PETPRO+ doar pe rețetă)
 
 - Toate produsele PETPRO+ (Hepatic 30 și 90 capsule) sunt marcate „Medicament cu rețetă veterinară”: rămân vizibile pe site, cu preț, dar nu se mai pot pune în coș; în locul butonului apar explicația și datele de contact.

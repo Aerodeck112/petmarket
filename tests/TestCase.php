@@ -41,7 +41,7 @@ abstract class TestCase extends BaseTestCase
         Storage::fake('private');
     }
 
-    /** Pastrat pentru testele de infrastructura preluate din HiKeVet. */
+    /** Pastrat pentru testele de infrastructura mai vechi. */
     protected function seedBusiness(): void
     {
         $this->seedShop();
