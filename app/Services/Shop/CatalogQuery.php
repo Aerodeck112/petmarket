@@ -4,6 +4,7 @@ namespace App\Services\Shop;
 
 use App\Models\Attribute;
 use App\Models\Brand;
+use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -175,10 +176,29 @@ class CatalogQuery
             'price' => $q->orderBy('price'),
             'price-desc' => $q->orderByDesc('price'),
             'relevance' => $q->orderByRaw('CASE WHEN products.name LIKE ? THEN 0 ELSE 1 END', [str_replace(['%', '_'], ['\%', '\_'], (string) $this->search).'%'])->orderByDesc('sold_count'),
-            default => $q->orderByDesc('is_featured')->orderByDesc('sold_count')->orderByDesc('published_at'),
+            default => $this->recommendedOrder($q),
         };
 
         return $q->orderByDesc('products.id')->paginate($this->perPage())->withQueryString();
+    }
+
+    /**
+     * Ordinea „Recomandate”. In categoriile cu subcategorii prioritare (ex. aparatura din Echipamente veterinare),
+     * produsele din acestea vin primele, de la cele mai valoroase; apoi restul, in ordinea obisnuita.
+     */
+    private function recommendedOrder(Builder $q): Builder
+    {
+        $ids = $this->categoryIds ? array_values(array_map('intval', $this->categoryIds)) : [];
+        $prioritized = $ids ? Category::query()->whereIn('id', $ids)->where('listing_priority', '>', 0)->exists() : false;
+        if ($prioritized) {
+            $in = implode(',', $ids);
+            $prio = "(SELECT COALESCE(MAX(c.listing_priority), 0) FROM category_product cp JOIN categories c ON c.id = cp.category_id WHERE cp.product_id = products.id AND c.id IN ($in))";
+            $q->orderByRaw("$prio DESC")->orderByDesc('is_featured')->orderByRaw("CASE WHEN $prio > 0 THEN products.price ELSE 0 END DESC");
+        } else {
+            $q->orderByDesc('is_featured');
+        }
+
+        return $q->orderByDesc('sold_count')->orderByDesc('published_at');
     }
 
     /** Fatetele pentru bara de filtre. */

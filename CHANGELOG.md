@@ -1,5 +1,16 @@
 # Jurnal de modificări
 
+## 0.1.7 — 15.12.2026 (actualizare: lot Dona VET + aparatura întâi)
+
+- **Aparatura pentru clinici apare prima** în Echipamente veterinare: în ordinea „Recomandate”, produsele din ATI/anestezie, cabinete-clinici, chirurgie, cuști de internare, iluminare, mobilier inox, oxigenoterapie și stomatologie vin înaintea consumabilelor, instrumentarului și materialelor de sutură, de la cele mai valoroase. Fiecare categorie are acum câmpul „Prioritate în listări” (Catalog → Categorii), ca ordinea să poată fi reglată din admin. Celelalte sortări (preț, cele mai noi etc.) rămân neschimbate.
+- Pagină nouă **Catalog → Loturi furnizori**, cu primul lot: **Dona VET** (79 de produse ICF, DRN – Solo, Derma/Epato/Direne/Enterofilus WD – și VetAria+):
+  - „Verifică” arată raportul pe fiecare SKU fără să scrie nimic: nou, de actualizat, conflict (produs deja existent pe site) sau eroare;
+  - „Importă ca ciorne” creează produsele ca ciorne, cu „stoc epuizat”, nevizibile pe site, în ordinea de publicare recomandată; prețul este cel final, cu TVA (11% sau 21% pe produs); imaginile se copiază în uploads/products/donavet; descrierile sunt curățate și au titluri pe secțiuni;
+  - importul se poate relua oricând, fără dubluri; produsele existente deja pe site (cele 3 VetAria+) și cele publicate deja nu se modifică;
+  - „Anulează lotul” șterge ciornele lotului; produsele deja publicate rămân.
+  - Același lucru din linia de comandă: `php artisan petmarket:import-batch donavet-2026-12 --dry-run` / fără opțiuni / `--rollback`.
+- Produse: filtru nou „Lot import furnizor” și acțiunea în bloc „Publică și pune în stoc”, după verificarea prețurilor, textelor, imaginilor și stocului.
+
 ## 0.1.6 — 08.12.2026 (actualizare: gestiune prețuri)
 
 - Pagină nouă **Catalog → Gestiune prețuri**: modificări de preț în bloc pe tot catalogul, pe categorii (cu subcategoriile lor) și/sau pe branduri.

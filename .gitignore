@@ -46,3 +46,6 @@ Thumbs.db
 /public/media/episoade/*.mp4
 /tools/import/cache/
 /public/uploads/products/wp
+/public/uploads/
+# Loturi de la furnizori (texte si fotografii ale furnizorului): se livreaza doar in pachetul semnat, nu in repo-ul public
+/database/seeders/data/batches/

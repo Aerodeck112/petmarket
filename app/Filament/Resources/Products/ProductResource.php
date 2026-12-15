@@ -9,7 +9,9 @@ use App\Filament\Support\Fields;
 use App\Models\AttributeValue;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\Shop\CatalogQuery;
 use App\Services\Shop\StockService;
+use App\Support\Audit;
 use App\Support\Settings;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -20,6 +22,7 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ReplicateAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -28,7 +31,6 @@ use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
-use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
@@ -122,7 +124,7 @@ class ProductResource extends Resource
                         DateTimePicker::make('sale_starts_at')->label('Reducerea începe')->seconds(false)->native(false),
                         DateTimePicker::make('sale_ends_at')->label('Reducerea se termină')->seconds(false)->native(false),
                     ]),
-                    \Filament\Forms\Components\Placeholder::make('omnibus')->label('Cel mai mic preț din ultimele 30 de zile')
+                    Placeholder::make('omnibus')->label('Cel mai mic preț din ultimele 30 de zile')
                         ->content(fn (?Product $record) => $record && ($l = $record->lowestPrice30()) ? money($l).' (se afișează automat lângă reducere)' : 'fără istoric încă'),
                 ]),
                 Tab::make('Stoc și livrare')->icon('heroicon-o-archive-box')->schema([
@@ -212,7 +214,7 @@ class ProductResource extends Resource
             ->striped()
             ->columns([
                 ImageColumn::make('thumb')->label('')->state(fn (Product $p) => $p->mainImage?->thumbUrl())->square()->size(52)->extraImgAttributes(['loading' => 'lazy'])->extraAttributes(['class' => 'pm-prod-thumb']),
-                TextColumn::make('name')->label('Produs')->searchable(query: fn (Builder $query, string $s) => \App\Services\Shop\CatalogQuery::applySearch($query, $s))
+                TextColumn::make('name')->label('Produs')->searchable(query: fn (Builder $query, string $s) => CatalogQuery::applySearch($query, $s))
                     ->sortable()->wrap()->weight('medium')->limit(70)
                     ->description(fn (Product $p) => collect([$p->sku ? 'SKU '.$p->sku : null, $p->brand?->name])->filter()->implode(' · ')),
                 TextColumn::make('categories.name')->label('Categorii')->badge()->color('gray')->limitList(2)->toggleable(),
@@ -242,9 +244,11 @@ class ProductResource extends Resource
                 SelectFilter::make('brand_id')->label('Brand')->relationship('brand', 'name')->searchable()->preload(),
                 SelectFilter::make('stock_status')->label('Disponibilitate')->options(StockStatus::options()),
                 SelectFilter::make('status')->label('Stare')->options(Product::STATUSES),
+                SelectFilter::make('import_batch')->label('Lot import furnizor')
+                    ->options(fn () => Product::query()->whereNotNull('import_batch')->distinct()->orderBy('import_batch')->pluck('import_batch', 'import_batch')->all()),
                 TernaryFilter::make('on_sale')->label('La reducere'),
                 TernaryFilter::make('sold_online')->label('Se vinde online'),
-                \Filament\Tables\Filters\SelectFilter::make('sale_restriction')->label('Restricție de vânzare')->options(Product::RESTRICTIONS),
+                SelectFilter::make('sale_restriction')->label('Restricție de vânzare')->options(Product::RESTRICTIONS),
                 Filter::make('low')->label('Stoc redus')->query(fn (Builder $query) => $query->where('manage_stock', true)->where('stock_qty', '<=', (int) Settings::get('commerce.low_stock_threshold'))),
                 Filter::make('no_image')->label('Fără imagine')->query(fn (Builder $query) => $query->whereDoesntHave('images')),
                 Filter::make('no_category')->label('Fără categorie')->query(fn (Builder $query) => $query->whereDoesntHave('categories')),
@@ -279,6 +283,13 @@ class ProductResource extends Resource
                     BulkAction::make('nodiscount')->label('Scoate reducerea')->icon('heroicon-o-x-mark')->requiresConfirmation()
                         ->action(fn (Collection $records) => $records->each(fn (Product $p) => $p->update(['sale_price' => null, 'sale_starts_at' => null, 'sale_ends_at' => null]))),
                     BulkAction::make('publish')->label('Publică')->icon('heroicon-o-eye')->action(fn (Collection $records) => $records->each->update(['status' => 'published'])),
+                    BulkAction::make('publish_instock')->label('Publică și pune în stoc')->icon('heroicon-o-check-badge')->requiresConfirmation()
+                        ->modalDescription('Produsele selectate devin vizibile pe site și disponibile la comandă. Confirmă că ai verificat prețul, TVA-ul, textele, imaginile (drepturile de folosire) și stocul real.')
+                        ->action(function (Collection $records) {
+                            $records->each(fn (Product $p) => $p->update(['status' => 'published', 'stock_status' => StockStatus::InStock]));
+                            Audit::log('products.publish_instock', null, 'Publicate și puse în stoc: '.$records->count().' produse ('.$records->pluck('sku')->filter()->implode(', ').')');
+                            Notification::make()->title($records->count().' produse publicate și puse în stoc')->success()->send();
+                        })->deselectRecordsAfterCompletion(),
                     BulkAction::make('draft')->label('Trece în ciornă')->icon('heroicon-o-eye-slash')->action(fn (Collection $records) => $records->each->update(['status' => 'draft'])),
                     BulkAction::make('category')->label('Adaugă în categorie')->icon('heroicon-o-folder-plus')
                         ->schema([Select::make('category')->label('Categorie')->options(fn () => self::categoryOptions())->searchable()->required()])

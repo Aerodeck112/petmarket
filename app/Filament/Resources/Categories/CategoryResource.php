@@ -4,35 +4,25 @@ namespace App\Filament\Resources\Categories;
 
 use App\Enums\Permission;
 use App\Filament\Concerns\GatedByPermission;
-use BackedEnum;
-use Filament\Actions\BulkAction;
-use Filament\Actions\DeleteBulkAction;
-use Filament\Actions\EditAction;
-use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Repeater;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TagsInput;
-use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
-use Filament\Resources\Resource;
-use Filament\Schemas\Components\Grid;
-use Filament\Schemas\Components\Section;
-use Filament\Schemas\Schema;
-use Filament\Tables\Columns\IconColumn;
-use Filament\Tables\Columns\ImageColumn;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\ToggleColumn;
-use Filament\Tables\Filters\SelectFilter;
-use Filament\Tables\Filters\TernaryFilter;
-use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
-use UnitEnum;
 use App\Filament\Resources\Products\ProductResource;
 use App\Filament\Support\Fields;
 use App\Models\Category;
+use BackedEnum;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ToggleColumn;
+use Filament\Tables\Filters\TernaryFilter;
+use Filament\Tables\Table;
+use Illuminate\Validation\Rules\Unique;
+use UnitEnum;
 
 /** Categoriile pe niveluri, cu adresa /categorie-produs/parinte/copil/ pastrata din WooCommerce. */
 class CategoryResource extends Resource
@@ -63,8 +53,8 @@ class CategoryResource extends Resource
         return $schema->columns(3)->components([
             Section::make()->columnSpan(2)->columns(2)->schema([
                 Fields::title('name', 'Nume'),
-                \Filament\Forms\Components\TextInput::make('slug')->label('Adresă (slug)')->required()->maxLength(190)->rule('regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
-                    ->unique(ignoreRecord: true, modifyRuleUsing: fn (\Illuminate\Validation\Rules\Unique $rule, callable $get) => $rule->where('parent_id', $get('parent_id')))
+                TextInput::make('slug')->label('Adresă (slug)')->required()->maxLength(190)->rule('regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
+                    ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule, callable $get) => $rule->where('parent_id', $get('parent_id')))
                     ->helperText('Adresa devine /categorie-produs/{părinte}/{slug}/. Schimbarea mută și subcategoriile: adaugă redirecturi 301.'),
                 Select::make('parent_id')->label('Categorie părinte')->options(fn (?Category $record) => collect(ProductResource::categoryOptions())->except($record ? $record->descendantIds() : [])->all())->searchable()->placeholder('— nivel principal —'),
                 TextInput::make('sort')->label('Ordine')->numeric()->default(0),
@@ -77,6 +67,8 @@ class CategoryResource extends Resource
                 Toggle::make('is_visible')->label('Vizibilă pe site')->default(true),
                 Toggle::make('in_menu')->label('Apare în meniu')->default(true),
                 Toggle::make('is_featured')->label('Pe prima pagină')->default(false),
+                TextInput::make('listing_priority')->label('Prioritate în listări')->numeric()->minValue(0)->maxValue(100)->default(0)
+                    ->helperText('0 = normal. În lista „Recomandate” a categoriei părinte, produsele din subcategoriile cu prioritate mai mare apar primele (ex. aparatura înaintea consumabilelor).'),
             ]),
             Fields::seo()->columnSpanFull(),
         ]);
