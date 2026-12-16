@@ -123,7 +123,7 @@ class SupplierBatchTest extends TestCase
         $this->assertSame(15000, $published->fresh()->regular_price);
         $rows = collect($report['rows'])->keyBy('sku');
         $this->assertSame('actualizat', $rows['V00339']['status']);
-        $this->assertSame('conflict', $rows['V00055']['status']);
+        $this->assertSame('publicat', $rows['V00055']['status']);
     }
 
     public function test_rollback_deletes_only_the_drafts_of_the_batch(): void
@@ -153,5 +153,18 @@ class SupplierBatchTest extends TestCase
         $this->assertSame(79, Product::query()->where('import_batch', self::BATCH)->count());
         $page->callAction('rollback');
         $this->assertSame(0, Product::query()->count());
+    }
+
+    public function test_publish_makes_the_whole_batch_live_and_in_stock(): void
+    {
+        $this->batches()->import(self::BATCH);
+
+        $this->assertSame(79, $this->batches()->publish(self::BATCH));
+
+        $this->assertSame(79, Product::query()->published()->where('import_batch', self::BATCH)->where('stock_status', 'instock')->count());
+        $this->get('/produs/solo-cognilio-iepure-hrana-umeda-conserva-x-100-g-v00339/')->assertOk()->assertSee('21,70');
+        $again = $this->batches()->import(self::BATCH);
+        $this->assertSame(['total' => 79, 'publicat' => 79], $again['counts']);
+        $this->assertSame(0, $this->batches()->publish(self::BATCH));
     }
 }

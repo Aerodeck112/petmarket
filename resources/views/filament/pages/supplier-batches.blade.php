@@ -1,7 +1,7 @@
 <x-filament-panels::page>
     @php
-        $labels = ['nou' => 'nou', 'de actualizat' => 'de actualizat', 'neschimbat' => 'neschimbat', 'creat' => 'creat', 'actualizat' => 'actualizat', 'conflict' => 'conflict', 'eroare' => 'eroare'];
-        $colors = ['nou' => '#2563eb', 'creat' => '#16a34a', 'actualizat' => '#16a34a', 'de actualizat' => '#2563eb', 'neschimbat' => '#6b7280', 'conflict' => '#d97706', 'eroare' => '#dc2626'];
+        $labels = ['nou' => 'nou', 'de actualizat' => 'de actualizat', 'neschimbat' => 'neschimbat', 'creat' => 'creat', 'actualizat' => 'actualizat', 'conflict' => 'conflict', 'eroare' => 'eroare', 'publicat' => 'publicat'];
+        $colors = ['nou' => '#2563eb', 'creat' => '#16a34a', 'actualizat' => '#16a34a', 'de actualizat' => '#2563eb', 'neschimbat' => '#6b7280', 'conflict' => '#d97706', 'eroare' => '#dc2626', 'publicat' => '#16a34a'];
     @endphp
 
     @if (! $batches)
@@ -51,7 +51,7 @@
                                     <td style="padding:.35rem">{{ $row['order'] }}</td>
                                     <td style="padding:.35rem;white-space:nowrap">{{ $row['sku'] }}</td>
                                     <td style="padding:.35rem">
-                                        @if ($row['product_id'] && in_array($row['status'], ['creat', 'actualizat', 'neschimbat', 'de actualizat'], true))
+                                        @if ($row['product_id'] && in_array($row['status'], ['creat', 'actualizat', 'neschimbat', 'de actualizat', 'publicat'], true))
                                             <a href="{{ \App\Filament\Resources\Products\ProductResource::getUrl('edit', ['record' => $row['product_id']]) }}" style="text-decoration:underline">{{ $row['name'] }}</a>
                                         @else
                                             {{ $row['name'] }}

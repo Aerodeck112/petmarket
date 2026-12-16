@@ -86,6 +86,19 @@ class SupplierBatch
         return $this->run($id, true);
     }
 
+    /** Publica ciornele lotului si le pune in stoc (aprobarea administratorului). Returneaza cate au fost publicate. */
+    public function publish(string $id): int
+    {
+        $this->load($id);
+        $n = 0;
+        Product::query()->where('import_batch', $id)->where('status', 'draft')->each(function (Product $p) use (&$n) {
+            $p->update(['status' => 'published', 'stock_status' => StockStatus::InStock, 'manage_stock' => false]);
+            $n++;
+        });
+
+        return $n;
+    }
+
     /** @return array{deleted:int,kept:int} */
     public function rollback(string $id): array
     {
@@ -131,8 +144,8 @@ class SupplierBatch
 
                 [$state, $product, $message] = $this->match($item, $id);
                 $row['product_id'] = $product?->id;
-                if ($state === 'conflict') {
-                    $rows[] = ['status' => 'conflict', 'message' => $message] + $row;
+                if ($state !== 'ok') {
+                    $rows[] = ['status' => $state, 'message' => $message] + $row;
 
                     continue;
                 }
@@ -207,7 +220,7 @@ class SupplierBatch
                 return ['conflict', null, 'Produsul lotului este în coșul de gunoi; restaurează-l sau șterge-l definitiv, apoi reia importul.'];
             }
             if ($bySku->status !== 'draft') {
-                return ['conflict', null, 'Produsul a fost deja publicat de administrator; importul nu îl mai modifică.'];
+                return ['publicat', $bySku, 'Deja publicat pe site; importul nu îl mai modifică.'];
             }
 
             return ['ok', $bySku, ''];

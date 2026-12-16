@@ -9,6 +9,7 @@ use App\Services\Import\SupplierBatch;
 use App\Support\Audit;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use UnitEnum;
@@ -63,17 +64,22 @@ class SupplierBatches extends Page
 
     public function importAction(): Action
     {
-        return Action::make('import')->label('Importă ca ciorne')->icon('heroicon-o-arrow-down-on-square')->color('primary')
-            ->requiresConfirmation()->modalHeading('Import lot ca ciorne')
-            ->modalDescription('Produsele noi se creează ca CIORNE, cu „stoc epuizat”, nevizibile pe site. Produsele care există deja pe site nu sunt atinse. Poți relua importul oricând: nu se dublează nimic.')
+        return Action::make('import')->label('Importă')->icon('heroicon-o-arrow-down-on-square')->color('primary')
+            ->requiresConfirmation()->modalHeading('Import lot')
+            ->modalDescription('Fără bifă, produsele noi se creează ca ciorne, nevizibile pe site. Cu bifa, ciornele lotului se publică imediat, în stoc. Produsele care există deja pe site nu sunt atinse. Poți relua importul oricând: nu se dublează nimic.')
             ->modalSubmitActionLabel('Importă')
+            ->schema([Toggle::make('publish')->label('Publică direct pe site și pune în stoc')->default(false)])
             ->disabled(fn () => ! $this->batch)
-            ->action(function () {
+            ->action(function (array $data) {
                 $this->report = app(SupplierBatch::class)->import($this->batch);
+                if (! empty($data['publish'])) {
+                    $published = app(SupplierBatch::class)->publish($this->batch);
+                    Audit::log('import.batch_publish', null, "Lot {$this->batch}: {$published} produse publicate și puse în stoc");
+                }
                 $this->mode = 'import';
                 Audit::log('import.batch', null, "Import lot {$this->batch}: ".json_encode($this->report['counts'], JSON_UNESCAPED_UNICODE));
                 $c = $this->report['counts'];
-                Notification::make()->title('Lot importat ca ciorne')
+                Notification::make()->title(! empty($data['publish']) ? 'Lot importat și publicat' : 'Lot importat ca ciorne')
                     ->body('Create: '.($c['creat'] ?? 0).' · actualizate: '.($c['actualizat'] ?? 0).' · neschimbate: '.($c['neschimbat'] ?? 0).' · conflicte: '.($c['conflict'] ?? 0).' · erori: '.($c['eroare'] ?? 0))
                     ->success()->send();
             });

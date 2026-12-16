@@ -1,5 +1,11 @@
 # Jurnal de modificări
 
+## 0.1.8 — 16.12.2026 (actualizare: Dona VET activ pe site, fără „stoc epuizat”)
+
+- Toate produsele Dona VET (76) devin **active pe site și în stoc** la aplicarea actualizării. Dacă lotul nu fusese importat, se importă automat. Cele 3 VetAria+ care existau deja pe site rămân neschimbate.
+- Niciun produs nu mai rămâne „Stoc epuizat”: produsele epuizate trec „În stoc”. Cele care nu se mai găsesc la furnizor se șterg manual din Produse.
+- Catalog → Loturi furnizori: la „Importă” se poate bifa „Publică direct pe site și pune în stoc”; produsele deja publicate apar în raport ca „publicat”, nu ca un conflict.
+
 ## 0.1.7 — 15.12.2026 (actualizare: lot Dona VET + aparatura întâi)
 
 - **Aparatura pentru clinici apare prima** în Echipamente veterinare: în ordinea „Recomandate”, produsele din ATI/anestezie, cabinete-clinici, chirurgie, cuști de internare, iluminare, mobilier inox, oxigenoterapie și stomatologie vin înaintea consumabilelor, instrumentarului și materialelor de sutură, de la cele mai valoroase. Fiecare categorie are acum câmpul „Prioritate în listări” (Catalog → Categorii), ca ordinea să poată fi reglată din admin. Celelalte sortări (preț, cele mai noi etc.) rămân neschimbate.
