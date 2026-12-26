@@ -1,5 +1,17 @@
 # Jurnal de modificări
 
+## 0.1.9 — 26.12.2026 (actualizare: prețuri din lista furnizorului Pamas)
+
+- Pagină nouă **Catalog → Liste prețuri furnizori**: prețurile produselor existente se actualizează din lista furnizorului, după regula „preț de listă cu TVA + adaos de cel mult 15%”, rotunjit în jos la ban.
+  - lista Pamas Trading din 10.12.2026 (1.328 de poziții) vine cu actualizarea; o listă nouă se încarcă direct, în format Excel (.xlsx), .csv sau .json;
+  - potrivirea e exactă: codul furnizorului = SKU-ul produsului **și** EAN-ul = EAN-ul produsului; potrivirile incerte (doar cod sau doar EAN, coduri care arată produse diferite, dubluri, regim special, TVA diferit, diferențe de peste 30%) rămân la verificare și nu se aplică;
+  - previzualizare pe fiecare produs și raport CSV descărcabil, înainte de orice scriere;
+  - se schimbă doar prețul normal (și, la cerere, cota de TVA a produselor care au cota implicită a magazinului); descrierile, pozele, codurile, categoriile, stocul, publicarea și promoțiile rămân neatinse;
+  - un produs al cărui preț s-a schimbat după previzualizare este sărit; reluarea aceleiași liste nu mai schimbă nimic;
+  - modificarea apare în Catalog → Gestiune prețuri și se poate anula de acolo (inclusiv TVA-ul).
+- Comanda `php artisan petmarket:supplier-prices` face același lucru din linia de comandă.
+- Cheie nouă de semnare pentru pachetele de actualizare.
+
 ## 0.1.8 — 16.12.2026 (actualizare: Dona VET activ pe site, fără „stoc epuizat”)
 
 - Toate produsele Dona VET (76) devin **active pe site și în stoc** la aplicarea actualizării. Dacă lotul nu fusese importat, se importă automat. Cele 3 VetAria+ care existau deja pe site rămân neschimbate.

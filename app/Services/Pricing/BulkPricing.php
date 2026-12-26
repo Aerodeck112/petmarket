@@ -264,7 +264,12 @@ class BulkPricing
                     $target->fill([
                         'regular_price' => $item->old_regular, 'sale_price' => $item->old_sale,
                         'sale_starts_at' => $item->old_sale_starts_at, 'sale_ends_at' => $item->old_sale_ends_at,
-                    ])->save();
+                    ]);
+                    // Listele furnizorilor pot corecta si cota de TVA a produsului; anularea o pune la loc.
+                    if (! $item->product_variant_id && $item->old_vat_rate !== $item->new_vat_rate) {
+                        $target->vat_rate = $item->old_vat_rate;
+                    }
+                    $target->save();
                     if ($item->product_variant_id) {
                         $variable[$item->product_id] = true;
                     }

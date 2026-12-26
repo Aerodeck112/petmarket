@@ -49,3 +49,5 @@ Thumbs.db
 /public/uploads/
 # Loturi de la furnizori (texte si fotografii ale furnizorului): se livreaza doar in pachetul semnat, nu in repo-ul public
 /database/seeders/data/batches/
+# Listele de preturi ale furnizorilor (preturi de achizitie): se livreaza doar in pachetul semnat, nu in repo-ul public
+/database/seeders/data/supplier-prices/
