@@ -2,7 +2,7 @@
 
 return [
     // Versiunea platformei, afisata in admin si verificata de sistemul de actualizari.
-    'version' => '0.1.11',
+    'version' => '0.1.12',
 
     // Cheia publica Ed25519 (base64) cu care sunt semnate pachetele de actualizare.
     'update_public_key' => env('PETMARKET_UPDATE_PUBLIC_KEY', 'E1gah2hlcnkjvg6D1QtrluG3w51lClQivY4cD7K4nic='),

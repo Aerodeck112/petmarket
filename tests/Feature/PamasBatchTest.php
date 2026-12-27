@@ -4,9 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductImage;
+use App\Services\Import\ImageDownloader;
 use App\Services\Import\SupplierBatch;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class PamasBatchTest extends TestCase
@@ -15,11 +18,17 @@ class PamasBatchTest extends TestCase
 
     private const FIXTURE = 'test-ean-lot';
 
+    private array $downloaded = [];
+
     protected function tearDown(): void
     {
         File::deleteDirectory(SupplierBatch::root().'/'.self::FIXTURE);
         File::deleteDirectory(public_path('uploads/products/test'));
         File::deleteDirectory(public_path('uploads/products/pamas'));
+        foreach ($this->downloaded as $f) {
+            @unlink(public_path('uploads/'.$f));
+            @unlink(public_path('uploads/'.preg_replace('/\.webp$/', '-400.webp', $f)));
+        }
         parent::tearDown();
     }
 
@@ -77,5 +86,44 @@ class PamasBatchTest extends TestCase
         $again = app(SupplierBatch::class)->import('pamas-2026-12');
         $this->assertSame(count($data['items']), $again['counts']['publicat'] ?? 0);
         $this->assertSame(count($data['items']), Product::query()->where('import_batch', 'pamas-2026-12')->count());
+    }
+
+    public function test_remote_images_show_at_once_and_the_scheduler_copies_them_dropping_missing_ones(): void
+    {
+        $this->tree(['accesorii/jucarii']);
+        File::ensureDirectoryExists(SupplierBatch::root().'/'.self::FIXTURE);
+        file_put_contents(SupplierBatch::root().'/'.self::FIXTURE.'/batch.json', json_encode(['id' => self::FIXTURE, 'title' => 'Test', 'items' => [[
+            'publish_order' => 1, 'sku' => 'J-1', 'gtin' => '4006381333931', 'name' => 'Jucarie', 'slug' => 'jucarie', 'categories' => ['accesorii/jucarii'],
+            'price_gross' => 9.99, 'vat_pct' => 21, 'images' => [],
+            'image_urls' => ['https://cdn.test/a.jpg', 'https://cdn.test/lipsa.jpg', 'https://cdn.test/pagina.jpg'],
+        ]]]));
+        app(SupplierBatch::class)->import(self::FIXTURE);
+        $product = Product::query()->where('sku', 'J-1')->firstOrFail();
+        // Inainte de copiere, poza se afiseaza de la furnizor.
+        $this->assertSame('https://cdn.test/a.jpg', $product->images()->orderBy('sort')->first()->url());
+
+        $gd = imagecreatetruecolor(20, 10);
+        ob_start();
+        imagejpeg($gd);
+        $jpeg = ob_get_clean();
+        Http::fake([
+            'cdn.test/a.jpg' => Http::response($jpeg, 200, ['Content-Type' => 'image/jpeg']),
+            'cdn.test/lipsa.jpg' => Http::response('nu', 404, ['Content-Type' => 'text/html']),
+            'cdn.test/pagina.jpg' => Http::response('<html></html>', 200, ['Content-Type' => 'text/html']),
+        ]);
+        $this->assertSame(3, app(ImageDownloader::class)->pending(true));
+        [$ok, $failed, $blocked] = app(ImageDownloader::class)->run(10, 0, true);
+
+        $this->assertSame([1, 2, false], [$ok, $failed, $blocked]);
+        $images = $product->images()->get();
+        $this->assertCount(1, $images);
+        $this->downloaded[] = $images[0]->path;
+        $this->assertFileExists(public_path('uploads/'.$images[0]->path));
+        $this->assertFileExists(public_path('uploads/'.preg_replace('/\.webp$/', '-400.webp', $images[0]->path)));
+        $this->assertSame(0, app(ImageDownloader::class)->pending(true));
+
+        // Reluarea importului nu dubleaza si nu sterge pozele deja copiate.
+        app(SupplierBatch::class)->import(self::FIXTURE);
+        $this->assertSame(1, ProductImage::query()->where('product_id', $product->id)->count());
     }
 }

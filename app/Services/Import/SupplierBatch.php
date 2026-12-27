@@ -202,6 +202,11 @@ class SupplierBatch
             }
         }
 
+        $urls = (array) ($item['image_urls'] ?? []);
+        if (count($urls) > 8 || array_filter($urls, fn ($u) => ! is_string($u) || ! preg_match('#^https://[^\s"<>]+$#', $u))) {
+            $errors[] = 'Adrese de imagini invalide.';
+        }
+
         return $errors;
     }
 
@@ -277,7 +282,7 @@ class SupplierBatch
 
         return $probe->isDirty()
             || $this->categoryIds($item, $paths) !== $product->categories()->pluck('categories.id')->map(fn ($v) => (int) $v)->sort()->values()->all()
-            || $product->images()->count() !== count((array) ($item['images'] ?? []));
+            || $product->images()->count() !== count((array) ($item['images'] ?? [])) + (empty($item['images']) ? count((array) ($item['image_urls'] ?? [])) : 0);
     }
 
     /** @return array{id:int,changed:bool} */
@@ -305,9 +310,29 @@ class SupplierBatch
             $product->forceFill(['net_quantity' => $found[0], 'net_unit' => $found[1]])->saveQuietly();
         }
 
-        $changed = $this->syncImages($product, (array) ($item['images'] ?? []), $dir) || $changed;
+        if (empty($item['images']) && ! empty($item['image_urls'])) {
+            $changed = $this->linkRemoteImages($product, (array) $item['image_urls']) || $changed;
+        } else {
+            $changed = $this->syncImages($product, (array) ($item['images'] ?? []), $dir) || $changed;
+        }
 
         return ['id' => $product->id, 'changed' => $changed];
+    }
+
+    /**
+     * Pozele de la adresa furnizorului: se afiseaza de acolo imediat, iar cronul (ImageDownloader, doar pentru loturi)
+     * le copiaza pe server, optimizate WebP. Pozele deja legate sau descarcate nu se ating.
+     */
+    private function linkRemoteImages(Product $product, array $urls): bool
+    {
+        if ($product->images()->exists()) {
+            return false;
+        }
+        foreach (array_values($urls) as $i => $url) {
+            ProductImage::query()->create(['product_id' => $product->id, 'source_url' => $url, 'alt' => $product->name, 'sort' => $i]);
+        }
+
+        return $urls !== [];
     }
 
     /** Copiaza imaginile lotului in public/uploads/products/{furnizor}/ (stocare permanenta), cu miniatura de 400 px. */

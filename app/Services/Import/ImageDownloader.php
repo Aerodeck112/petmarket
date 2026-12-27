@@ -3,6 +3,7 @@
 namespace App\Services\Import;
 
 use App\Models\ProductImage;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Throwable;
@@ -18,9 +19,16 @@ class ImageDownloader
 
     public const THUMB = 400;
 
-    public function pending(): int
+    public function pending(bool $batchesOnly = false): int
     {
-        return ProductImage::query()->whereNull('path')->whereNull('width')->whereNotNull('source_url')->count();
+        return $this->queue($batchesOnly)->count();
+    }
+
+    /** Coada: imaginile nedescarcate; cu $batchesOnly, doar cele ale produselor din loturile furnizorilor. */
+    private function queue(bool $batchesOnly = false)
+    {
+        return ProductImage::query()->whereNull('path')->whereNull('width')->whereNotNull('source_url')
+            ->when($batchesOnly, fn ($q) => $q->whereHas('product', fn ($p) => $p->withTrashed()->whereNotNull('import_batch')));
     }
 
     /** Imaginile esuate (marcate cu latimea 0) intra din nou in coada. */
@@ -34,19 +42,28 @@ class ImageDownloader
      * pagina anti-bot a gazduirii: lotul se opreste fara sa marcheze imaginile ca esuate, iar urmatorul lot
      * reia de unde a ramas.
      */
-    public function run(int $limit = 40, int $pauseMs = 250): array
+    public function run(int $limit = 40, int $pauseMs = 250, bool $batchesOnly = false): array
     {
         $ok = $failed = 0;
-        $images = ProductImage::query()->whereNull('path')->whereNull('width')->whereNotNull('source_url')->with('product:id,slug')->orderBy('id')->limit($limit)->get();
+        $images = $this->queue($batchesOnly)->with('product:id,slug')->orderBy('id')->limit($limit)->get();
         foreach ($images as $image) {
             try {
-                $this->download($image);
+                $this->download($image, $batchesOnly);
                 $ok++;
                 if ($pauseMs && ! $this->localFile($image->source_url)) {
                     usleep($pauseMs * 1000);
                 }
             } catch (TemporarilyBlocked) {
+                // La loturi, o imagine refuzata de 5 ori la rand nu mai tine coada pe loc.
+                if ($batchesOnly && Cache::increment('imagini-loturi.refuz.'.$image->id) >= 5) {
+                    $image->delete();
+                }
+
                 return [$ok, $failed, true];
+            } catch (ImageGone $e) {
+                // Pozele loturilor care nu mai exista la furnizor se scot din fisa (altfel ar aparea o imagine rupta).
+                $batchesOnly ? $image->delete() : $image->update(['width' => 0]);
+                $failed++;
             } catch (Throwable $e) {
                 // Imaginea ramane pe adresa sursa; latimea 0 o marcheaza ca esuata, ca sa nu blocheze coada.
                 $image->update(['width' => 0]);
@@ -101,7 +118,7 @@ class ImageDownloader
         return is_file($path) && ! str_contains($m[1], '..') ? $path : null;
     }
 
-    private function download(ProductImage $image): void
+    private function download(ProductImage $image, bool $strict = false): void
     {
         if ($rel = self::packPath($image->source_url)) {
             [$w, $h] = @getimagesize(public_path('uploads/'.$rel)) ?: [null, null];
@@ -113,6 +130,10 @@ class ImageDownloader
             $body = (string) file_get_contents($local);
         } else {
             $response = Http::timeout(25)->withUserAgent('Mozilla/5.0 (compatible; PetMarket-Import/1.0)')->accept('image/*')->get($image->source_url);
+            // La loturi (adresele furnizorului), o pagina HTML in loc de imagine inseamna ca poza nu mai exista.
+            if (in_array($response->status(), [404, 410], true) || ($strict && str_contains((string) $response->header('Content-Type'), 'text/html'))) {
+                throw new ImageGone('Imaginea nu mai există (HTTP '.$response->status().'): '.$image->source_url);
+            }
             if (in_array($response->status(), [403, 429, 503], true) || str_contains((string) $response->header('Content-Type'), 'text/html')) {
                 throw new TemporarilyBlocked('Site-ul vechi a cerut o pauză (protecție anti-bot).');
             }
@@ -123,7 +144,7 @@ class ImageDownloader
         }
         $gd = @imagecreatefromstring($body);
         if (! $gd) {
-            throw new \RuntimeException('Imagine invalidă: '.$image->source_url);
+            throw $strict ? new ImageGone('Imagine invalidă: '.$image->source_url) : new \RuntimeException('Imagine invalidă: '.$image->source_url);
         }
         $w = imagesx($gd);
         $h = imagesy($gd);
