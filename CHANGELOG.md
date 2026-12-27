@@ -1,5 +1,14 @@
 # Jurnal de modificări
 
+## 0.1.11 — 27.12.2026 (actualizare: produsele Pamas care lipseau de pe site)
+
+- La instalare se adaugă și se publică direct, „în stoc”, **376 de produse** din oferta Pamas Trading din 10.12.2026 care nu existau pe site (lot `pamas-2026-12`):
+  - prețul = prețul de listă cu TVA × 1,15, rotunjit în jos la ban (identic cu prețul-țintă din fișierul proprietarului), cu cota de TVA din listă (11% hrană și suplimente, 21% accesorii și cosmetice);
+  - cod Pamas, EAN, brand și categorie pentru fiecare produs; poze și descriere din feedul Pamas pentru cele 238 găsite acolo cu cod și EAN identice (239 au poze);
+  - 137 de produse nu au poză în feed (mai ales hăinuțele, culcușurile și sisalurile Mon Petit Ami): apar cu imaginea „Fotografia vine curând” până se adaugă poza în fișa produsului;
+  - cele 96 de poziții blocate de proprietar (medicamente, antiparazitare, biocide, EAN invalid, Dashi cu EAN comun) **nu** se adaugă.
+- Importul pe loturi nu mai creează un produs dacă pe site există deja unul cu același EAN (în plus față de verificarea după cod, adresă și nume) și salvează EAN-ul produselor noi.
+
 ## 0.1.10 — 27.12.2026 (actualizare: conectorul VITIM AI)
 
 - Conectorul panoului VITIM AI (`app/Support/Vitim.php`) este legat de aplicație și **stă oprit până se pune codul de conectare** (`VITIM_CONNECTION_CODE`) în `.env` pe server.

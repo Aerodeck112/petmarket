@@ -33,7 +33,7 @@ class SupplierBatch
         'compozitie', 'ingrediente', 'conditii de depozitare', 'prezentare ambalaj', 'prezentarea ambalajului', 'contraindicatii',
         'mod de administrare', 'mod de utilizare', 'instructiuni de administrare', 'indicatii', 'indicatii terapeutice',
         'doza recomandata si mod de administrare', 'doza recomandata', 'doze', 'doza', 'descriere', 'descrierea produsului',
-        'ghid de hranire', 'ghid de hranire (g/zi)', 'beneficii asupra sanatatii', 'cantitati recomandate pentru imbaiere',
+        'ghid de hranire', 'ghid de hranire (g/zi)', 'constituenti analitici', 'beneficii asupra sanatatii', 'cantitati recomandate pentru imbaiere',
     ];
 
     private const VAT = [0, 11, 21];
@@ -226,6 +226,15 @@ class SupplierBatch
             return ['ok', $bySku, ''];
         }
 
+        // Acelasi cod de bare (EAN) inseamna acelasi produs, chiar daca SKU-ul de pe site e altul.
+        $gtin = preg_replace('/\D/', '', (string) ($item['gtin'] ?? ''));
+        if ($gtin !== '') {
+            $variants = array_unique([$gtin, ltrim($gtin, '0'), str_pad(ltrim($gtin, '0'), 13, '0', STR_PAD_LEFT), str_pad(ltrim($gtin, '0'), 14, '0', STR_PAD_LEFT)]);
+            if ($other = Product::withTrashed()->whereIn('gtin', $variants)->where(fn ($q) => $q->whereNull('import_batch')->orWhere('import_batch', '!=', $id))->first()) {
+                return ['conflict', null, "Același EAN există deja pe site: „{$other->name}” (#{$other->id}); neimportat, neatins."];
+            }
+        }
+
         foreach (array_filter([$item['existing_slug'] ?? null, $item['slug']]) as $slug) {
             if ($other = Product::withTrashed()->where('slug', $slug)->first()) {
                 $price = $other->price !== null ? number_format($other->price / 100, 2, ',', '.').' lei' : '—';
@@ -249,6 +258,7 @@ class SupplierBatch
             'name' => trim((string) $item['name']),
             'slug' => (string) $item['slug'],
             'sku' => trim((string) $item['sku']),
+            'gtin' => preg_replace('/\D/', '', (string) ($item['gtin'] ?? '')) ?: null,
             'brand_id' => $this->brandId((string) ($item['brand'] ?? ''), $write),
             'short_description' => $short !== '' ? '<p>'.e($short).'</p>' : null,
             'description' => $this->description((string) ($item['description_html'] ?? ''), (string) $item['name']),
