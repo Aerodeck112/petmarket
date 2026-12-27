@@ -41,4 +41,13 @@ return [
         ],
     ],
 
+    // Panoul VITIM AI (ai.vitim.ro): semnal orar si remedieri SEO din lista fixa. Fara cod, conectorul nu face nimic.
+    // Codul (contine secretul site-ului) se pune doar in .env pe server, niciodata in depozit. Vezi docs/INTEGRARE-VITIM-AI.md.
+    'vitim' => [
+        'code' => env('VITIM_CONNECTION_CODE'),
+        'remote_fixes' => env('VITIM_REMOTE_FIXES', true),
+        // Pagini publice cu date personale (cos, finalizare, confirmarea comenzii, contul clientului): HTML-ul nu se atinge.
+        'except' => ['cos', 'cos/*', 'finalizare', 'finalizare/*', 'comanda/*', 'contul-meu', 'contul-meu/*', 'newsletter/*'],
+    ],
+
 ];

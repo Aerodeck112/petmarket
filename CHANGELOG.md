@@ -1,5 +1,15 @@
 # Jurnal de modificări
 
+## 0.1.10 — 27.12.2026 (actualizare: conectorul VITIM AI)
+
+- Conectorul panoului VITIM AI (`app/Support/Vitim.php`) este legat de aplicație și **stă oprit până se pune codul de conectare** (`VITIM_CONNECTION_CODE`) în `.env` pe server.
+  - semnal orar către panou, doar cu date tehnice: versiunile (PHP, Laravel, conector), spațiul liber pe disc și adresa site-ului;
+  - remedieri SEO pornite din panou, dintr-o listă fixă (titlu, descriere, canonical, Open Graph, limbă, viewport, text alternativ, date structurate, llms.txt), prin cereri semnate, valabile 5 minute și acceptate o singură dată; se completează doar ce lipsește;
+  - nu atinge administrarea, paginile clienților autentificați, coșul, finalizarea comenzii, confirmarea comenzii, contul de client și dezabonarea de la newsletter;
+  - nu trimite date despre comenzi sau clienți; asistentul de chat și formularele nu sunt conectate;
+  - `VITIM_REMOTE_FIXES=false` oprește remedierile de la distanță.
+- Include tot din 0.1.9 (prețurile din lista furnizorului Pamas).
+
 ## 0.1.9 — 26.12.2026 (actualizare: prețuri din lista furnizorului Pamas)
 
 - Pagină nouă **Catalog → Liste prețuri furnizori**: prețurile produselor existente se actualizează din lista furnizorului, după regula „preț de listă cu TVA + adaos de cel mult 15%”, rotunjit în jos la ban.

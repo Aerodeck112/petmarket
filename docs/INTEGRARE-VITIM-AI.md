@@ -1,7 +1,8 @@
-# Conectarea cu panoul VITIM AI — de instalat la următoarea versiune
+# Conectarea cu panoul VITIM AI — legată în versiunea 0.1.10
 
-Stare: **fișierul conectorului este în depozit, dar nu este legat de aplicație**. Până nu se fac pașii de mai jos,
-nu face nimic și nu schimbă nimic în Pet Market.
+Stare: **legat de aplicație în versiunea 0.1.10** (configurare, rută, middleware, semnal orar, test
+`tests/Feature/VitimConnectorTest.php`). Stă oprit până se pune `VITIM_CONNECTION_CODE` în `.env` pe server.
+`widget()` și `lead()` nu sunt folosite.
 
 Conectorul `app/Support/Vitim.php` (versiunea 2.0.1) leagă platforma, în două sensuri, de panoul VITIM AI
 (ai.vitim.ro):
